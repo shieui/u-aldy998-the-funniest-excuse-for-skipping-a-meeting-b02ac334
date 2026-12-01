@@ -22,7 +22,14 @@ writeFileSync("/output/entry.txt", LINE, "utf8");
 
 // Read the file back and confirm it holds exactly the validated line, so a
 // truncated or partial write fails loudly instead of shipping a broken entry.
-const written = readFileSync("/output/entry.txt", "utf8");
+const writtenBytes = readFileSync("/output/entry.txt");
+const written = new TextDecoder("utf-8", { fatal: true }).decode(writtenBytes);
 if (written !== LINE) {
   throw new Error("Read-back check failed: /output/entry.txt does not match the validated line");
+}
+if (written.length < 1 || written.length > 140 || written !== written.trim()) {
+  throw new Error(`Written entry must be 1-140 characters with no surrounding whitespace, got ${written.length}`);
+}
+if (written.endsWith("\n") || written.endsWith("\r")) {
+  throw new Error("Written entry must not end with a newline");
 }
